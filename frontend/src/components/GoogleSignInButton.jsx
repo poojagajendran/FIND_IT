@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import API from '../api/axios';
 
-const DEFAULT_GOOGLE_CLIENT_ID = '568148915092-2fum875qjute6t8fmca6bvvov89hn4vh.apps.googleusercontent.com';
-const envClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID).trim();
+const envClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
 
 export default function GoogleSignInButton({ onCredential }) {
   const buttonRef = useRef(null);
