@@ -39,7 +39,7 @@ API.interceptors.response.use(
   (response) => response,
   (error) => {
     const requestUrl = error.config?.url || '';
-    const isAuthRequest = requestUrl.startsWith('/auth/login') || requestUrl.startsWith('/auth/register') || requestUrl.startsWith('/auth/google');
+    const isAuthRequest = requestUrl.startsWith('/auth/login') || requestUrl.startsWith('/auth/register');
     if (error.response && error.response.status === 401 && !isAuthRequest) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');

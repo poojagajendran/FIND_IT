@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { formatApiError } from '../api/axios';
-import GoogleSignInButton from '../components/GoogleSignInButton';
 import { UserPlus, User, Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 export default function Register() {
@@ -13,7 +12,7 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { register, loginWithGoogle } = useAuth();
+  const { register } = useAuth();
   const navigate = useNavigate();
 
   const passwordsMismatch = confirmPassword && password !== confirmPassword;
@@ -31,19 +30,6 @@ export default function Register() {
       navigate('/');
     } catch (err) {
       setError(formatApiError(err, 'Registration failed.'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleCredential = async (credential) => {
-    setError('');
-    setLoading(true);
-    try {
-      await loginWithGoogle(credential);
-      navigate('/');
-    } catch (err) {
-      setError(formatApiError(err, 'Google registration failed.'));
     } finally {
       setLoading(false);
     }
@@ -147,14 +133,6 @@ export default function Register() {
               {loading ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
-
-          <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
-            <span className="h-px flex-1 bg-slate-200" />
-            <span>OR</span>
-            <span className="h-px flex-1 bg-slate-200" />
-          </div>
-
-          <GoogleSignInButton onCredential={handleGoogleCredential} />
 
           <p className="text-center text-sm text-slate-500 mt-6">
             Already have an account?{' '}

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { formatApiError } from '../api/axios';
-import GoogleSignInButton from '../components/GoogleSignInButton';
 import { Lock, Mail, Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 export default function Login() {
@@ -11,7 +10,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login, loginWithGoogle } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -23,19 +22,6 @@ export default function Login() {
       navigate(user.role === 'ROLE_ADMIN' ? '/admin' : '/');
     } catch (err) {
       setError(formatApiError(err, 'Invalid email or password.'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleCredential = async (credential) => {
-    setError('');
-    setLoading(true);
-    try {
-      const user = await loginWithGoogle(credential);
-      navigate(user.role === 'ROLE_ADMIN' ? '/admin' : '/');
-    } catch (err) {
-      setError(formatApiError(err, 'Google sign-in failed.'));
     } finally {
       setLoading(false);
     }
@@ -105,14 +91,6 @@ export default function Login() {
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
-
-          <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
-            <span className="h-px flex-1 bg-slate-200" />
-            <span>OR</span>
-            <span className="h-px flex-1 bg-slate-200" />
-          </div>
-
-          <GoogleSignInButton onCredential={handleGoogleCredential} />
 
           <p className="text-center text-sm text-slate-500 mt-6">
             Don&apos;t have an account?{' '}
