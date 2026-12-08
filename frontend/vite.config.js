@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/Lost-and-Found-Management/' : '/',
+  base: command === 'build' ? (process.env.VITE_BASE ?? '/Lost-and-Found-Management/') : '/',
   plugins: [react()],
   server: {
     port: 5173,
