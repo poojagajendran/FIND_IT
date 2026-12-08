@@ -1,0 +1,5 @@
+frontend/
+target/
+data/
+uploads/
+.git/

@@ -1,0 +1,235 @@
+package com.lostfound.lostfound.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "items")
+public class Item {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank(message = "Item name is required")
+    @Column(nullable = false)
+    private String itemName;
+
+    @NotBlank(message = "Category is required")
+    @Column(nullable = false)
+    private String category;
+
+    private String color;
+
+    @NotBlank(message = "Location is required")
+    @Column(nullable = false)
+    private String location;
+
+    @NotNull(message = "Date is required")
+    @Column(nullable = false)
+    private LocalDate itemDate;
+
+    @Column(length = 2000)
+    private String description;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ItemType type = ItemType.LOST;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "VARCHAR(50)")
+    private ItemStatus status = ItemStatus.AVAILABLE;
+
+    // Public Founder ID traceability
+    @Column(length = 30)
+    private String founderId;
+
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "reporter_id", nullable = false)
+    private User reporter;
+
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ItemPhoto> photos = new ArrayList<>();
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PrivateClue> privateClues = new ArrayList<>();
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Claim> claims = new ArrayList<>();
+
+    public Item() {
+    }
+
+    public Item(String itemName, String category, String color, String location, LocalDate itemDate, String description, ItemType type, User reporter) {
+        this.itemName = itemName;
+        this.category = category;
+        this.color = color;
+        this.location = location;
+        this.itemDate = itemDate;
+        this.description = description;
+        this.type = type;
+        this.reporter = reporter;
+        this.status = ItemStatus.AVAILABLE;
+        if (reporter != null && reporter.getFounderId() != null) {
+            this.founderId = reporter.getFounderId();
+        }
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+        if (status == null) {
+            status = ItemStatus.AVAILABLE;
+        }
+        if (founderId == null && reporter != null) {
+            founderId = reporter.getFounderId();
+        }
+    }
+
+    public void addPrivateClue(PrivateClue clue) {
+        privateClues.add(clue);
+        clue.setItem(this);
+    }
+
+    public void addPhoto(ItemPhoto photo) {
+        photos.add(photo);
+        photo.setItem(this);
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getItemName() {
+        return itemName;
+    }
+
+    public void setItemName(String itemName) {
+        this.itemName = itemName;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public LocalDate getItemDate() {
+        return itemDate;
+    }
+
+    public void setItemDate(LocalDate itemDate) {
+        this.itemDate = itemDate;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public ItemType getType() {
+        return type;
+    }
+
+    public void setType(ItemType type) {
+        this.type = type;
+    }
+
+    public ItemStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ItemStatus status) {
+        this.status = status;
+    }
+
+    public String getFounderId() {
+        return founderId;
+    }
+
+    public void setFounderId(String founderId) {
+        this.founderId = founderId;
+    }
+
+    public User getReporter() {
+        return reporter;
+    }
+
+    public void setReporter(User reporter) {
+        this.reporter = reporter;
+        if (reporter != null && this.founderId == null) {
+            this.founderId = reporter.getFounderId();
+        }
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public List<ItemPhoto> getPhotos() {
+        return photos;
+    }
+
+    public void setPhotos(List<ItemPhoto> photos) {
+        this.photos = photos;
+    }
+
+    public List<PrivateClue> getPrivateClues() {
+        return privateClues;
+    }
+
+    public void setPrivateClues(List<PrivateClue> privateClues) {
+        this.privateClues = privateClues;
+    }
+
+    public List<Claim> getClaims() {
+        return claims;
+    }
+
+    public void setClaims(List<Claim> claims) {
+        this.claims = claims;
+    }
+}
