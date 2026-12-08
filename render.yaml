@@ -9,8 +9,6 @@ services:
         value: h2
       - key: APP_JWT_SECRET
         generateValue: true
-      - key: GOOGLE_CLIENT_ID
-        value: 568148915092-2fum875qjute6t8fmca6bvvov89hn4vh.apps.googleusercontent.com
       - key: APP_ADMIN_EMAIL
         sync: false
       - key: APP_ADMIN_PASSWORD
